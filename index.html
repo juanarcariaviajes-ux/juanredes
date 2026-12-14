@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Calendario de contenido · Martintravel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f4f2;--card:#fff;--ink:#222;--mut:#6d6a66;--line:#e2dfda;--red:#e30613;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#151515;--card:#1f1f1f;--ink:#efeeec;--mut:#a09d98;--line:#333}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Poppins,system-ui,sans-serif}
+.wrap{max-width:1400px;margin:auto;padding:16px}
+[hidden]{display:none!important}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+h1{font-size:18px;margin:0 auto 0 0}h1 b{color:var(--red)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 12px;cursor:pointer}
+button.pri,button.on{border-color:var(--red)}button.pri{background:var(--red);color:#fff}
+input,select,textarea{display:block;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px;font-size:16px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:8px}
+.box{max-width:360px;margin:10vh auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.msg{color:var(--red);font-size:12px;min-height:18px}
+#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+@media(max-width:1000px){#grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){#grid{grid-template-columns:1fr}}
+.day{border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.day.today{border-color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:8px;cursor:pointer;word-break:break-word}
+.card small{display:block;color:var(--mut)}.card img{width:100%;height:100px;object-fit:cover;border-radius:6px}
+dialog{width:min(560px,94vw);border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:18px}
+textarea{min-height:90px}
+#th{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#th button{padding:0}#th img{width:80px;height:80px;object-fit:cover;display:block;border-radius:8px}
+#login{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;padding:20px;background:linear-gradient(#3d0b1d,#e30613 55%,#ff9a5a)}
+.sol{position:absolute;width:260px;height:260px;border-radius:50%;background:#ffd9a0;opacity:.55;bottom:16%;right:12%}
+.cerros{position:absolute;bottom:0;left:0;width:100%;height:34%}
+.avion{position:absolute;top:12%;left:-60px;font-size:40px;color:#fff;animation:volar 14s linear infinite}
+@keyframes volar{to{left:110%;top:4%}}
+@media(prefers-reduced-motion:reduce){.avion{left:12%;animation:none}}
+#lf{position:relative;width:min(340px,100%);text-align:center;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(12px);border-radius:24px;padding:32px 24px}
+#lf h1{font-size:32px;margin:0;font-weight:400}#lf h1 b{color:#fff;font-weight:600}#lf p{margin:4px 0 24px;opacity:.85}
+#pw{text-align:center;font-size:28px;letter-spacing:14px;background:#fff;color:#222;border:0;border-radius:12px}
+#lf .msg{color:#fff;margin:8px 0}
+#go{width:100%;background:#fff;color:#c20510;border:0;font-weight:600;padding:12px;border-radius:12px}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <div class="sol"></div>
+  <svg class="cerros" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#8b1c3a" opacity=".7" d="M0 300V190L220 60 420 200 640 40 880 210 1040 110 1200 200V300Z"/>
+    <path fill="#3d0b1d" d="M0 300V240L300 140 520 250 800 130 1020 240 1200 170V300Z"/>
+  </svg>
+  <div class="avion" aria-hidden="true">✈</div>
+  <form id="lf">
+    <h1><b>MARTIN</b>travel</h1>
+    <p>Calendario de contenido</p>
+    <input type="password" id="pw" inputmode="numeric" maxlength="4" placeholder="••••" aria-label="Clave" autocomplete="off" required>
+    <div class="msg" id="lerr" aria-live="polite"></div>
+    <button id="go">Despegar</button>
+  </form>
+</div>
+<div class="wrap" id="app" hidden>
+  <div class="bar">
+    <h1><b>MARTIN</b>travel · Calendario</h1>
+    <button id="prev">‹</button><b id="range"></b><button id="next">›</button>
+    <button id="hoy">Hoy</button><button id="out">Salir</button>
+  </div>
+  <div class="bar" id="chips"></div>
+  <div class="msg" id="note"></div>
+  <div id="grid"></div>
+</div>
+<dialog id="dlg">
+  <label>Día<input type="date" id="f-date"></label>
+  <label>Categoría<select id="f-cat"></select></label>
+  <label>Título<input id="f-title"></label>
+  <label>Texto (copy)<textarea id="f-copy"></textarea></label>
+  <label>Explicación / indicaciones<textarea id="f-notes"></textarea></label>
+  <label>Estado<select id="f-est"><option>Idea</option><option>En producción</option><option>Listo</option><option>Publicado</option></select></label>
+  <label>Cargado por (opcional)<input id="f-autor"></label>
+  <label>Imágenes<input type="file" id="f-file" accept="image/*" multiple></label>
+  <div id="th"></div>
+  <div class="msg" id="emsg"></div>
+  <div class="bar">
+    <button id="del">Eliminar</button><button id="cp">Copiar texto</button>
+    <button id="cancel">Cancelar</button><button class="pri" id="save">Guardar</button>
+  </div>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ===== PEGÁ ACÁ LOS DATOS DE TU PROYECTO ===== */
+const SUPABASE_URL="PEGAR_URL_DEL_PROYECTO";
+const SUPABASE_KEY="PEGAR_ANON_KEY";
+/* ============================================= */
+const EMAIL="equipo@example.com",SUFIJO="-martin";
+const sb=SUPABASE_URL.includes("PEGAR")?null:supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const CATS={reel:["Reel","#e30613"],post:["Post","#8b1c3a"],historias:["Historias","#7a5fc0"],whatsapp:["WhatsApp","#1a8f4c"],web:["Web","#1f3a68"],mailing:["Mailing","#8f6f3e"]};
+const DIAS=["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+const F=["date","cat","title","copy","notes","est","autor"];
+const $=s=>document.querySelector(s);
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mon=()=>{const d=new Date();return add(d,-((d.getDay()+6)%7))};
+const fmt=d=>d.toLocaleDateString("es-AR",{day:"numeric",month:"short"});
+const url=p=>sb.storage.from("contenido").getPublicUrl(p).data.publicUrl;
+let start=mon(),posts=[],filter="",cur;
+
+function el(tag,cls,txt){const e=document.createElement(tag);e.className=cls||"";if(txt!=null)e.textContent=txt;return e}
+function vista(app){$("#app").hidden=!app;$("#login").hidden=app}
+
+function render(){
+  $("#chips").textContent="";
+  [["",["Todas"]],...Object.entries(CATS)].forEach(([k,v])=>{const b=el("button",filter===k?"on":"",v[0]);b.onclick=()=>{filter=k;render()};$("#chips").append(b)});
+  $("#range").textContent=fmt(start)+" – "+fmt(add(start,6));
+  $("#grid").textContent="";
+  DIAS.forEach((n,i)=>{
+    const d=add(start,i),k=iso(d);
+    const col=el("section","day"+(k===iso(new Date())?" today":""));
+    col.append(el("b","",n+" · "+fmt(d)));
+    posts.filter(p=>p.date===k&&(!filter||p.cat===filter)).forEach(p=>{
+      const cat=CATS[p.cat]||["Otro","#666"],c=el("div","card");c.style.setProperty("--c",cat[1]);
+      c.append(el("small","",cat[0]+" · "+p.est),el("div","",p.title||"(sin título)"));
+      if(p.imgs?.[0]){const im=el("img");im.src=url(p.imgs[0]);c.append(im)}
+      if(p.autor)c.append(el("small","","Cargó: "+p.autor));
+      c.onclick=()=>abrir(p);col.append(c)});
+    const a=el("button","","+ Agregar");a.onclick=()=>abrir({date:k});col.append(a);
+    $("#grid").append(col);
+  });
+}
+function thumbs(){
+  $("#th").textContent="";
+  cur.imgs.forEach((p,n)=>{const b=el("button"),im=el("img");im.src=url(p);b.title="Tocá para quitar";b.append(im);b.onclick=()=>{cur.imgs.splice(n,1);thumbs()};$("#th").append(b)});
+}
+function abrir(p){
+  cur={id:p.id,imgs:[...(p.imgs||[])]};
+  const v={cat:"reel",est:"Idea",...p};
+  F.forEach(f=>$("#f-"+f).value=v[f]||"");
+  $("#del").hidden=!p.id;$("#del").textContent="Eliminar";$("#cp").textContent="Copiar texto";$("#emsg").textContent="";
+  thumbs();$("#dlg").showModal();
+}
+async function load(){
+  const {data,error}=await sb.from("posts").select("*");
+  $("#note").textContent=error?"No se pudo leer: "+error.message:"";
+  posts=data||[];render();
+}
+function entrar(ses){vista(!!ses);if(ses)load()}
+
+for(const k in CATS)$("#f-cat").add(new Option(CATS[k][0],k));
+$("#lf").onsubmit=async e=>{
+  e.preventDefault();if(!sb)return;$("#lerr").textContent="";
+  const {error}=await sb.auth.signInWithPassword({email:EMAIL,password:$("#pw").value+SUFIJO});
+  $("#pw").value="";
+  if(error)$("#lerr").textContent=error.status===400?"Clave incorrecta.":"No se pudo conectar. Probá de nuevo en un momento.";
+};
+$("#save").onclick=async()=>{
+  const o={imgs:cur.imgs};F.forEach(f=>o[f]=$("#f-"+f).value);
+  if(!o.date)return;
+  const {error}=cur.id?await sb.from("posts").update(o).eq("id",cur.id):await sb.from("posts").insert(o);
+  if(error){$("#emsg").textContent="No se pudo guardar: "+error.message;return}
+  $("#dlg").close();load();
+};
+$("#del").onclick=async()=>{
+  if($("#del").textContent==="Eliminar"){$("#del").textContent="¿Seguro? Tocá de nuevo";return}
+  const {error}=await sb.from("posts").delete().eq("id",cur.id);
+  if(error){$("#emsg").textContent=error.message;return}
+  $("#dlg").close();load();
+};
+$("#f-file").onchange=async e=>{
+  $("#save").disabled=true;$("#emsg").textContent="Subiendo…";let fallo="";
+  for(const f of e.target.files){
+    const path=crypto.randomUUID()+"-"+f.name.replace(/[^\w.-]/g,"_");
+    const {error}=await sb.storage.from("contenido").upload(path,f);
+    if(error)fallo="No se pudo subir: "+error.message;else cur.imgs.push(path);
+  }
+  e.target.value="";$("#emsg").textContent=fallo;$("#save").disabled=false;thumbs();
+};
+$("#cp").onclick=async()=>{await navigator.clipboard.writeText($("#f-copy").value);$("#cp").textContent="¡Copiado!"};
+$("#cancel").onclick=()=>$("#dlg").close();
+$("#prev").onclick=()=>{start=add(start,-7);render()};
+$("#next").onclick=()=>{start=add(start,7);render()};
+$("#hoy").onclick=()=>{start=mon();render()};
+$("#out").onclick=()=>{$("#lerr").textContent="";sb.auth.signOut()};
+
+if(!sb){vista(false);$("#lerr").textContent="Falta pegar los datos de Supabase en el archivo."}
+else sb.auth.onAuthStateChange((_e,ses)=>setTimeout(()=>entrar(ses),0));
+</script>
+</body>
+</html>
